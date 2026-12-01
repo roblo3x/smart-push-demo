@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101219">
+<meta name="robots" content="noindex, nofollow">
+<title>Новогодний умный пуш</title>
+<link rel="icon" href="data:,">
+
+
+<style>
+* {box-sizing:border-box}
+[hidden] {display:none!important}
+body {margin:0;background:#101219;color:#fafbff;font:16px/1.45 system-ui,sans-serif;color-scheme:dark}
+main {display:grid;grid-template-columns:minmax(238px,295px) auto;gap:clamp(40px,8vw,130px);justify-content:center;align-items:center;min-height:100svh;padding:32px 24px}
+aside {max-width:295px}
+h1 {font-size:clamp(32px,4vw,49px);line-height:1.02;font-weight:650;letter-spacing:-.047em;margin:0 0 28px}
+nav {display:flex;flex-wrap:wrap;gap:8px}
+nav button {font:inherit;font-size:14px;border-radius:20px;min-height:36px;border:1px solid #424652;color:#e3e6f0;background:transparent;padding:6px 12px;cursor:pointer}
+nav button[aria-pressed=true] {background:#e8edff;border-color:#e8edff;color:#151b2a}
+aside p {color:#bfc5d3;margin:20px 0 12px;font-size:15px;min-height:2.9em}
+a {color:#d4ddff;font-size:14px;text-underline-offset:4px}
+.phone {width:min(375px,calc((100svh - 64px)*375/812));aspect-ratio:375/812;position:relative;isolation:isolate;overflow:hidden;border-radius:7.2%/3.33%;background:#e9eaf0;box-shadow:0 10px 52px #0006}
+.phone img,.phone video {display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:fill}
+.hit {position:absolute;z-index:2;display:block;background:transparent;border:0;cursor:pointer;border-radius:12px;padding:0;-webkit-tap-highlight-color:transparent}
+:focus-visible {outline:3px solid #739dff;outline-offset:3px}
+.hit:focus-visible {outline-offset:-3px}
+#open.home {left:4.26%;top:81.16%;width:91.47%;height:6.90%}
+#open.lock {left:4.26%;top:59.61%;width:91.47%;height:30.30%}
+#answer {left:9.6%;top:79.92%;width:80.8%;height:5.42%}
+#dismiss {inset:0;border-radius:0;clip-path:polygon(0 0,100% 0,100% 100%,0 100%,0 0,4.26% 41.5%,4.26% 88%,95.74% 88%,95.74% 41.5%,4.26% 41.5%)}
+#again {display:block;font:inherit;font-size:15px;min-height:38px;padding:6px 14px;margin:0 0 14px;cursor:pointer;background:#242a36;border-radius:18px;border:1px solid #535a69;color:#fff}
+@media(max-width:670px){
+ main {display:flex;flex-direction:column;gap:14px;padding:12px 12px max(10px,env(safe-area-inset-bottom));justify-content:center}
+ aside {display:contents}
+ h1 {order:0;margin:0;text-align:center;font-size:23px;letter-spacing:-.03em}
+ nav {order:1;justify-content:center} nav button {min-height:32px;font-size:13px;padding:4px 10px}
+ .phone {order:2;width:min(375px,calc(100vw - 24px),calc((100svh - 152px)*375/812));min-width:min(230px,95vw)}
+ aside p {position:absolute;clip-path:inset(50%);height:1px;width:1px;overflow:hidden}
+ aside a {order:4;font-size:13px} #again {order:3;margin:0;min-height:32px}
+}
+</style>
+</head>
+<body>
+<main>
+ <aside>
+  <h1>Новогодний умный пуш</h1>
+  <nav aria-label="Начало сценария">
+   <button id="home" aria-pressed="true">Из приложения</button>
+   <button id="lock" aria-pressed="false">С экрана блокировки</button>
+  </nav>
+  <p id="hint" role="status"></p>
+  <button id="again" hidden>Посмотреть ещё раз</button>
+  <a href="video.html">Видео сценария · MP4</a>
+ </aside>
+ <section class="phone" aria-label="Интерактивный экран телефона">
+  <img id="screen" alt="Главный экран приложения с новогодним пушем">
+  <video id="movie" hidden muted playsinline preload="auto"  aria-label="Новогодний шар с числом 2027"></video>
+  <button id="open" class="hit home" aria-label="Открыть новогоднее поздравление"></button>
+  <button id="dismiss" class="hit" aria-label="Свернуть открытку" hidden></button>
+  <button id="answer" class="hit" aria-label="И вас с праздником!" hidden></button>
+ </section>
+</main>
+<script src="screens.js"></script><script src="clips.js"></script><script>
+const urls=new Map();
+function asset(name){
+ if (!urls.has(name)){
+  const raw=atob(window.media[name]);const bytes=Uint8Array.from(raw,c=>c.charCodeAt(0));
+  urls.set(name,URL.createObjectURL(new Blob([bytes],{type:name.endsWith('.mp4')?'video/mp4':'image/png'})));
+ }
+ return urls.get(name);
+}
+</script><script>
+const byId = id => document.getElementById(id);
+const screen = byId('screen'), opening = byId('open');
+const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+const descriptions = {
+ intro: ['Главный экран, капсула поднимается из-за нижнего меню', 'Новогодний пуш появится над нижним меню.'],
+ home: ['Главный экран приложения с новогодним пушем', 'Нажмите на новогодний пуш над нижним меню.'],
+ lock: ['Экран блокировки с поздравлением Совкомбанка', 'Нажмите на новогоднее уведомление.'],
+ playing: ['Капсула раскрывается в тёмное окно с новогодним шаром', 'Открывается новогодняя открытка.'],
+ still: ['Новогодний шар 2027 и поздравление от Совкомбанка', 'Ответьте на поздравление или нажмите на фон, чтобы свернуть открытку.'],
+ closing: ['Открытка закрывается', 'Поздравление закрывается.'],
+ done: ['Главный экран после поздравления', 'Поздравление закрыто.']
+};
+const clipName = {intro: 'intro-v2.mp4', playing: 'opening-v3.mp4', closing: 'close-v2.mp4'};
+const poster = {intro:'done',playing:'home',closing:'still'};
+const next = {intro:'home',playing:'still',closing:'done'};
+let entry='home', current='', generation=0;
+const template = byId('movie');
+const videos = {};
+function preload() {
+ for (const [stage,name] of Object.entries(clipName)) {
+  const video=template.cloneNode(false);
+  video.id='movie-'+stage;
+  video.hidden=true;
+  video.muted=true;
+  video.src=asset(name);
+  template.before(video);
+  videos[stage]=video;
+ }
+ template.remove();
+ for (const name of ['home','still','lock','done']) {const im=new Image();im.src=asset(name+'.png');}
+}
+function show(stage) {
+ if (reduced.matches && next[stage]) stage=next[stage];
+ current=stage;
+ const run=++generation;
+ for(const [key,v] of Object.entries(videos)){
+  if (key!==stage) {v.hidden=true;v.pause();v.onended=null;}
+ }
+ const card=stage==='playing'||stage==='still';
+ const tappable=stage==='home'||stage==='lock'||stage==='intro';
+ opening.hidden=!tappable; opening.className='hit '+(stage==='intro'?'home':stage);
+ byId('answer').hidden=!card;byId('dismiss').hidden=!card;
+ byId('again').hidden=stage!=='done';
+ screen.src=asset((poster[stage]||stage)+'.png');
+ screen.alt=descriptions[stage][0];byId('hint').textContent=descriptions[stage][1];
+ for (const id of ['home','lock']) byId(id).setAttribute('aria-pressed',String(entry===id));
+ if(!videos[stage]) return;
+ const v=videos[stage];v.currentTime=0;
+ v.hidden=false;v.poster=screen.src;
+ function finish(){if(generation===run) show(next[stage]);}
+ v.onended=finish;v.onerror=finish;
+ v.play().catch(finish);
+}
+function begin(which){entry=which;show(which==='home'?'intro':'lock');}
+byId('home').onclick=()=>begin('home');
+byId('lock').onclick=()=>begin('lock');
+opening.onclick=()=>show('playing');
+byId('answer').onclick=()=>show('closing');
+byId('again').onclick=()=>begin(entry);
+function dismiss(){entry='home';show('home');}
+byId('dismiss').onclick=dismiss;
+document.addEventListener('keydown',e=>{if(e.key==='Escape' && ['playing','still'].includes(current)) dismiss();});
+preload();begin(location.hash==='#push'?'lock':'home');
+</script>
+</body></html>
